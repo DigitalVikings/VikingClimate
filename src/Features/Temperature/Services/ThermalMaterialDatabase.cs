@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using VikingClimate.Configuration;
+using VikingClimate.Features.Temperature.Simulation;
 
 namespace VikingClimate.Features.Temperature.Services
 {
@@ -33,11 +34,11 @@ namespace VikingClimate.Features.Temperature.Services
         {
             switch (matType)
             {
-                case "Stone": return ModConfig.MatStoneHeatCapacity != null ? ModConfig.MatStoneHeatCapacity.Value : 800.0f;
-                case "Metal": return ModConfig.MatMetalHeatCapacity != null ? ModConfig.MatMetalHeatCapacity.Value : 500.0f;
-                case "CoreWood": return ModConfig.MatCoreWoodHeatCapacity != null ? ModConfig.MatCoreWoodHeatCapacity.Value : 400.0f;
-                case "Crystal": return ModConfig.MatCrystalHeatCapacity != null ? ModConfig.MatCrystalHeatCapacity.Value : 60.0f;
-                default: return ModConfig.MatWoodHeatCapacity != null ? ModConfig.MatWoodHeatCapacity.Value : 200.0f;
+                case "Stone": return ModConfig.MatStoneHeatCapacity != null ? ModConfig.MatStoneHeatCapacity.Value : ThermalDefaults.StoneHeatCapacity;
+                case "Metal": return ModConfig.MatMetalHeatCapacity != null ? ModConfig.MatMetalHeatCapacity.Value : ThermalDefaults.MetalHeatCapacity;
+                case "CoreWood": return ModConfig.MatCoreWoodHeatCapacity != null ? ModConfig.MatCoreWoodHeatCapacity.Value : ThermalDefaults.CoreWoodHeatCapacity;
+                case "Crystal": return ModConfig.MatCrystalHeatCapacity != null ? ModConfig.MatCrystalHeatCapacity.Value : ThermalDefaults.CrystalHeatCapacity;
+                default: return ModConfig.MatWoodHeatCapacity != null ? ModConfig.MatWoodHeatCapacity.Value : ThermalDefaults.WoodHeatCapacity;
             }
         }
 
@@ -45,11 +46,11 @@ namespace VikingClimate.Features.Temperature.Services
         {
             switch (matType)
             {
-                case "Stone": return ModConfig.MatStoneAirLoss != null ? ModConfig.MatStoneAirLoss.Value : 1.0f;
-                case "Metal": return ModConfig.MatMetalAirLoss != null ? ModConfig.MatMetalAirLoss.Value : 1.0f;
-                case "CoreWood": return ModConfig.MatCoreWoodAirLoss != null ? ModConfig.MatCoreWoodAirLoss.Value : 2.0f;
-                case "Crystal": return ModConfig.MatCrystalAirLoss != null ? ModConfig.MatCrystalAirLoss.Value : 3.5f;
-                default: return ModConfig.MatWoodAirLoss != null ? ModConfig.MatWoodAirLoss.Value : 2.0f;
+                case "Stone": return ModConfig.MatStoneAirLoss != null ? ModConfig.MatStoneAirLoss.Value : ThermalDefaults.StoneAirLoss;
+                case "Metal": return ModConfig.MatMetalAirLoss != null ? ModConfig.MatMetalAirLoss.Value : ThermalDefaults.MetalAirLoss;
+                case "CoreWood": return ModConfig.MatCoreWoodAirLoss != null ? ModConfig.MatCoreWoodAirLoss.Value : ThermalDefaults.CoreWoodAirLoss;
+                case "Crystal": return ModConfig.MatCrystalAirLoss != null ? ModConfig.MatCrystalAirLoss.Value : ThermalDefaults.CrystalAirLoss;
+                default: return ModConfig.MatWoodAirLoss != null ? ModConfig.MatWoodAirLoss.Value : ThermalDefaults.WoodAirLoss;
             }
         }
 
@@ -57,11 +58,11 @@ namespace VikingClimate.Features.Temperature.Services
         {
             switch (matType)
             {
-                case "Stone": return ModConfig.MatStoneConductivity != null ? ModConfig.MatStoneConductivity.Value : 75.0f;
-                case "Metal": return ModConfig.MatMetalConductivity != null ? ModConfig.MatMetalConductivity.Value : 120.0f;
-                case "CoreWood": return ModConfig.MatCoreWoodConductivity != null ? ModConfig.MatCoreWoodConductivity.Value : 55.0f;
-                case "Crystal": return ModConfig.MatCrystalConductivity != null ? ModConfig.MatCrystalConductivity.Value : 50.0f;
-                default: return ModConfig.MatWoodConductivity != null ? ModConfig.MatWoodConductivity.Value : 40.0f;
+                case "Stone": return ModConfig.MatStoneConductivity != null ? ModConfig.MatStoneConductivity.Value : ThermalDefaults.StoneConductivity;
+                case "Metal": return ModConfig.MatMetalConductivity != null ? ModConfig.MatMetalConductivity.Value : ThermalDefaults.MetalConductivity;
+                case "CoreWood": return ModConfig.MatCoreWoodConductivity != null ? ModConfig.MatCoreWoodConductivity.Value : ThermalDefaults.CoreWoodConductivity;
+                case "Crystal": return ModConfig.MatCrystalConductivity != null ? ModConfig.MatCrystalConductivity.Value : ThermalDefaults.CrystalConductivity;
+                default: return ModConfig.MatWoodConductivity != null ? ModConfig.MatWoodConductivity.Value : ThermalDefaults.WoodConductivity;
             }
         }
 
@@ -69,11 +70,11 @@ namespace VikingClimate.Features.Temperature.Services
         {
             switch (matType)
             {
-                case "Stone": return ModConfig.MatStoneAbsorption != null ? ModConfig.MatStoneAbsorption.Value : 1.0f;
-                case "Metal": return ModConfig.MatMetalAbsorption != null ? ModConfig.MatMetalAbsorption.Value : 1.0f;
-                case "CoreWood": return ModConfig.MatCoreWoodAbsorption != null ? ModConfig.MatCoreWoodAbsorption.Value : 1.0f;
-                case "Crystal": return ModConfig.MatCrystalAbsorption != null ? ModConfig.MatCrystalAbsorption.Value : 0.85f;
-                default: return ModConfig.MatWoodAbsorption != null ? ModConfig.MatWoodAbsorption.Value : 1.0f;
+                case "Stone": return ModConfig.MatStoneAbsorption != null ? ModConfig.MatStoneAbsorption.Value : ThermalDefaults.StoneAbsorption;
+                case "Metal": return ModConfig.MatMetalAbsorption != null ? ModConfig.MatMetalAbsorption.Value : ThermalDefaults.MetalAbsorption;
+                case "CoreWood": return ModConfig.MatCoreWoodAbsorption != null ? ModConfig.MatCoreWoodAbsorption.Value : ThermalDefaults.CoreWoodAbsorption;
+                case "Crystal": return ModConfig.MatCrystalAbsorption != null ? ModConfig.MatCrystalAbsorption.Value : ThermalDefaults.CrystalAbsorption;
+                default: return ModConfig.MatWoodAbsorption != null ? ModConfig.MatWoodAbsorption.Value : ThermalDefaults.WoodAbsorption;
             }
         }
 

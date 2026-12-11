@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using VikingClimate.Features.Temperature.Simulation;
 
 namespace VikingClimate.Features.Temperature
 {
@@ -18,20 +19,15 @@ namespace VikingClimate.Features.Temperature
             {
                 if (Source != null && Target != null)
                 {
-                    float k1 = Source.MaterialConductivity;
-                    float k2 = Target.MaterialConductivity;
-                    float baseK = (2.0f * k1 * k2) / Mathf.Max(0.001f, k1 + k2);
-
-                    // If connecting dissimilar materials (e.g. wood to stone), apply contact resistance reduction ratio
-                    if (!string.Equals(Source.MaterialType, Target.MaterialType, StringComparison.OrdinalIgnoreCase))
-                    {
-                        float ratio = Configuration.ModConfig.DissimilarMaterialJointConductanceRatio != null
-                            ? Configuration.ModConfig.DissimilarMaterialJointConductanceRatio.Value
-                            : 0.05f;
-                        baseK *= Mathf.Clamp01(ratio);
-                    }
-
-                    return baseK;
+                    float ratio = Configuration.ModConfig.DissimilarMaterialJointConductanceRatio != null
+                        ? Configuration.ModConfig.DissimilarMaterialJointConductanceRatio.Value
+                        : ThermalDefaults.DissimilarMaterialJointConductanceRatio;
+                    return ThermalSolverCore.ComputeInterfaceConductivity(
+                        Source.MaterialConductivity,
+                        Target.MaterialConductivity,
+                        Source.MaterialType,
+                        Target.MaterialType,
+                        ratio);
                 }
                 return m_fallbackK;
             }
@@ -107,7 +103,15 @@ namespace VikingClimate.Features.Temperature
                 return Mathf.Clamp01(shelter / beta);
             }
         }
-        public float EffectiveAirLossRate => AirLossRate * Mathf.Max(0.0f, 1.0f - InsulationFactor);
+        public float EffectiveAirLossRate
+        {
+            get
+            {
+                float unroofed = Configuration.ModConfig.InsulationUnroofedFactor != null ? Configuration.ModConfig.InsulationUnroofedFactor.Value : ThermalDefaults.InsulationUnroofedFactor;
+                float beta = Configuration.ModConfig.ShelterAirLossBeta != null ? Configuration.ModConfig.ShelterAirLossBeta.Value : 1.0f;
+                return ThermalSolverCore.ComputeEffectiveAirLoss(AirLossRate, CoverPercentage, UnderRoof, unroofed, beta);
+            }
+        }
 
         // Adjacency Graph Edges
         public List<ThermalContactEdge> Edges { get; } = new List<ThermalContactEdge>(6);

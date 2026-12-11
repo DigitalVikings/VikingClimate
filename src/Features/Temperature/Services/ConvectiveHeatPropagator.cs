@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using VikingClimate.Configuration;
+using VikingClimate.Features.Temperature.Simulation;
 
 namespace VikingClimate.Features.Temperature.Services
 {
@@ -33,45 +34,45 @@ namespace VikingClimate.Features.Temperature.Services
 
             if (name.Contains("hearth"))
             {
-                totalWatts = ModConfig.ConvectiveHearthTotalWatts != null ? ModConfig.ConvectiveHearthTotalWatts.Value : 3200.0f;
-                maxWattsPerPiece = ModConfig.ConvectiveHearthMaxWattsPerPiece != null ? ModConfig.ConvectiveHearthMaxWattsPerPiece.Value : 50.0f;
-                radius = ModConfig.ConvectiveHearthRadius != null ? ModConfig.ConvectiveHearthRadius.Value : 12.0f;
+                totalWatts = ModConfig.ConvectiveHearthTotalWatts != null ? ModConfig.ConvectiveHearthTotalWatts.Value : ThermalDefaults.HearthTotalWatts;
+                maxWattsPerPiece = ModConfig.ConvectiveHearthMaxWattsPerPiece != null ? ModConfig.ConvectiveHearthMaxWattsPerPiece.Value : ThermalDefaults.HearthMaxWattsPerPiece;
+                radius = ModConfig.ConvectiveHearthRadius != null ? ModConfig.ConvectiveHearthRadius.Value : ThermalDefaults.HearthRadius;
             }
             else if (name.Contains("hanging") || name.Contains("ceiling"))
             {
-                totalWatts = ModConfig.ConvectiveHangingBrazierTotalWatts != null ? ModConfig.ConvectiveHangingBrazierTotalWatts.Value : 600.0f;
-                maxWattsPerPiece = ModConfig.ConvectiveHangingBrazierMaxWattsPerPiece != null ? ModConfig.ConvectiveHangingBrazierMaxWattsPerPiece.Value : 30.0f;
-                radius = ModConfig.ConvectiveHangingBrazierRadius != null ? ModConfig.ConvectiveHangingBrazierRadius.Value : 7.0f;
+                totalWatts = ModConfig.ConvectiveHangingBrazierTotalWatts != null ? ModConfig.ConvectiveHangingBrazierTotalWatts.Value : ThermalDefaults.HangingBrazierTotalWatts;
+                maxWattsPerPiece = ModConfig.ConvectiveHangingBrazierMaxWattsPerPiece != null ? ModConfig.ConvectiveHangingBrazierMaxWattsPerPiece.Value : ThermalDefaults.HangingBrazierMaxWattsPerPiece;
+                radius = ModConfig.ConvectiveHangingBrazierRadius != null ? ModConfig.ConvectiveHangingBrazierRadius.Value : ThermalDefaults.HangingBrazierRadius;
             }
             else if (name.Contains("brazier"))
             {
-                totalWatts = ModConfig.ConvectiveStandingBrazierTotalWatts != null ? ModConfig.ConvectiveStandingBrazierTotalWatts.Value : 600.0f;
-                maxWattsPerPiece = ModConfig.ConvectiveStandingBrazierMaxWattsPerPiece != null ? ModConfig.ConvectiveStandingBrazierMaxWattsPerPiece.Value : 30.0f;
-                radius = ModConfig.ConvectiveStandingBrazierRadius != null ? ModConfig.ConvectiveStandingBrazierRadius.Value : 7.0f;
+                totalWatts = ModConfig.ConvectiveStandingBrazierTotalWatts != null ? ModConfig.ConvectiveStandingBrazierTotalWatts.Value : ThermalDefaults.StandingBrazierTotalWatts;
+                maxWattsPerPiece = ModConfig.ConvectiveStandingBrazierMaxWattsPerPiece != null ? ModConfig.ConvectiveStandingBrazierMaxWattsPerPiece.Value : ThermalDefaults.StandingBrazierMaxWattsPerPiece;
+                radius = ModConfig.ConvectiveStandingBrazierRadius != null ? ModConfig.ConvectiveStandingBrazierRadius.Value : ThermalDefaults.StandingBrazierRadius;
             }
             else if (name.Contains("bonfire"))
             {
-                totalWatts = ModConfig.ConvectiveBonfireTotalWatts != null ? ModConfig.ConvectiveBonfireTotalWatts.Value : 2000.0f;
-                maxWattsPerPiece = ModConfig.ConvectiveBonfireMaxWattsPerPiece != null ? ModConfig.ConvectiveBonfireMaxWattsPerPiece.Value : 60.0f;
-                radius = ModConfig.ConvectiveBonfireRadius != null ? ModConfig.ConvectiveBonfireRadius.Value : 14.0f;
+                totalWatts = ModConfig.ConvectiveBonfireTotalWatts != null ? ModConfig.ConvectiveBonfireTotalWatts.Value : ThermalDefaults.BonfireTotalWatts;
+                maxWattsPerPiece = ModConfig.ConvectiveBonfireMaxWattsPerPiece != null ? ModConfig.ConvectiveBonfireMaxWattsPerPiece.Value : ThermalDefaults.BonfireMaxWattsPerPiece;
+                radius = ModConfig.ConvectiveBonfireRadius != null ? ModConfig.ConvectiveBonfireRadius.Value : ThermalDefaults.BonfireRadius;
             }
             else if (name.Contains("smelter") || name.Contains("blast") || name.Contains("kiln"))
             {
-                totalWatts = ModConfig.ConvectiveIndustrialTotalWatts != null ? ModConfig.ConvectiveIndustrialTotalWatts.Value : 3000.0f;
-                maxWattsPerPiece = ModConfig.ConvectiveIndustrialMaxWattsPerPiece != null ? ModConfig.ConvectiveIndustrialMaxWattsPerPiece.Value : 60.0f;
-                radius = ModConfig.ConvectiveIndustrialRadius != null ? ModConfig.ConvectiveIndustrialRadius.Value : 12.0f;
+                totalWatts = ModConfig.ConvectiveIndustrialTotalWatts != null ? ModConfig.ConvectiveIndustrialTotalWatts.Value : ThermalDefaults.IndustrialTotalWatts;
+                maxWattsPerPiece = ModConfig.ConvectiveIndustrialMaxWattsPerPiece != null ? ModConfig.ConvectiveIndustrialMaxWattsPerPiece.Value : ThermalDefaults.IndustrialMaxWattsPerPiece;
+                radius = ModConfig.ConvectiveIndustrialRadius != null ? ModConfig.ConvectiveIndustrialRadius.Value : ThermalDefaults.IndustrialRadius;
             }
             else if (name.Contains("torch") || name.Contains("sconce"))
             {
-                totalWatts = ModConfig.ConvectiveTorchTotalWatts != null ? ModConfig.ConvectiveTorchTotalWatts.Value : 50.0f;
-                maxWattsPerPiece = ModConfig.ConvectiveTorchMaxWattsPerPiece != null ? ModConfig.ConvectiveTorchMaxWattsPerPiece.Value : 10.0f;
-                radius = ModConfig.ConvectiveTorchRadius != null ? ModConfig.ConvectiveTorchRadius.Value : 3.0f;
+                totalWatts = ModConfig.ConvectiveTorchTotalWatts != null ? ModConfig.ConvectiveTorchTotalWatts.Value : ThermalDefaults.TorchTotalWatts;
+                maxWattsPerPiece = ModConfig.ConvectiveTorchMaxWattsPerPiece != null ? ModConfig.ConvectiveTorchMaxWattsPerPiece.Value : ThermalDefaults.TorchMaxWattsPerPiece;
+                radius = ModConfig.ConvectiveTorchRadius != null ? ModConfig.ConvectiveTorchRadius.Value : ThermalDefaults.TorchRadius;
             }
             else // Standard Campfire fallback
             {
-                totalWatts = ModConfig.ConvectiveCampfireTotalWatts != null ? ModConfig.ConvectiveCampfireTotalWatts.Value : 800.0f;
-                maxWattsPerPiece = ModConfig.ConvectiveCampfireMaxWattsPerPiece != null ? ModConfig.ConvectiveCampfireMaxWattsPerPiece.Value : 25.0f;
-                radius = ModConfig.ConvectiveCampfireRadius != null ? ModConfig.ConvectiveCampfireRadius.Value : 6.0f;
+                totalWatts = ModConfig.ConvectiveCampfireTotalWatts != null ? ModConfig.ConvectiveCampfireTotalWatts.Value : ThermalDefaults.CampfireTotalWatts;
+                maxWattsPerPiece = ModConfig.ConvectiveCampfireMaxWattsPerPiece != null ? ModConfig.ConvectiveCampfireMaxWattsPerPiece.Value : ThermalDefaults.CampfireMaxWattsPerPiece;
+                radius = ModConfig.ConvectiveCampfireRadius != null ? ModConfig.ConvectiveCampfireRadius.Value : ThermalDefaults.CampfireRadius;
             }
         }
 
@@ -159,8 +160,7 @@ namespace VikingClimate.Features.Temperature.Services
                 }
 
                 // Smooth Euclidean distance weighting: w_i = max(0, 1 - d / R)
-                float weight = Mathf.Max(0.0f, 1.0f - (dist / radius));
-                float demand = maxWattsPerPiece * weight * node.DirectAbsorption;
+                float demand = ThermalSolverCore.ComputeConvectiveDemand(dist, radius, maxWattsPerPiece, node.DirectAbsorption);
 
                 if (demand <= 0.001f) continue;
 

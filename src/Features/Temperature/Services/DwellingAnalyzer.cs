@@ -287,11 +287,9 @@ namespace VikingClimate.Features.Temperature.Services
             bool isInside = player != null && (inShelter || isInsideCompound);
             if (!isInside)
             {
-                int fbComfort = FallbackComfort(position, false);
+                int fbComfort = FallbackComfort(position, false, comfortInfo);
                 comfortInfo.TotalComfort = fbComfort;
                 comfortInfo.InShelter = false;
-                comfortInfo.ContributingItems.Clear();
-                comfortInfo.RedundantCount = 0;
                 return fbComfort;
             }
 
@@ -309,11 +307,9 @@ namespace VikingClimate.Features.Temperature.Services
             PieceThermalNode? startNode = FindStructuralNodeNearPlayer(position, nodes, pieceLayerMask, isInsideCompound);
             if (startNode == null)
             {
-                int fbComfort = FallbackComfort(position, true);
+                int fbComfort = FallbackComfort(position, true, comfortInfo);
                 comfortInfo.TotalComfort = fbComfort;
                 comfortInfo.InShelter = true;
-                comfortInfo.ContributingItems.Clear();
-                comfortInfo.RedundantCount = 0;
                 return fbComfort;
             }
 
@@ -582,12 +578,24 @@ namespace VikingClimate.Features.Temperature.Services
             return string.Compare(y.m_name, x.m_name, StringComparison.Ordinal);
         }
 
-        private static int FallbackComfort(Vector3 position, bool sheltered)
+        private static int FallbackComfort(Vector3 position, bool sheltered, DwellingComfortInfo? comfortInfo = null)
         {
+            if (comfortInfo != null)
+            {
+                comfortInfo.ContributingItems.Clear();
+                comfortInfo.RedundantCount = 0;
+            }
+
+            if (!sheltered)
+            {
+                return 1;
+            }
+
             var pieces = new List<Piece>();
             Piece.GetAllComfortPiecesInRadius(position, 10.0f, pieces);
             pieces.Sort(PieceComfortSort);
-            int comfort = sheltered ? 2 : 1;
+            int comfort = 2;
+            int redundantCount = 0;
             for (int i = 0; i < pieces.Count; i++)
             {
                 Piece curr = pieces[i];
@@ -596,15 +604,33 @@ namespace VikingClimate.Features.Temperature.Services
                     Piece prev = pieces[i - 1];
                     if (curr.m_comfortGroup != Piece.ComfortGroup.None && curr.m_comfortGroup == prev.m_comfortGroup)
                     {
+                        redundantCount++;
                         continue;
                     }
                     if (curr.m_name == prev.m_name)
                     {
+                        redundantCount++;
                         continue;
                     }
                 }
-                comfort += curr.GetComfort();
+                int pieceComfort = curr.GetComfort();
+                comfort += pieceComfort;
+                if (comfortInfo != null)
+                {
+                    string cleanName = (Localization.instance != null) ? Localization.instance.Localize(curr.m_name) : curr.m_name;
+                    if (string.IsNullOrEmpty(cleanName))
+                    {
+                        cleanName = curr.gameObject.name.Replace("(Clone)", "").Trim();
+                    }
+                    comfortInfo.ContributingItems.Add((cleanName, pieceComfort, curr.m_comfortGroup.ToString()));
+                }
             }
+
+            if (comfortInfo != null)
+            {
+                comfortInfo.RedundantCount = redundantCount;
+            }
+
             return comfort;
         }
     }

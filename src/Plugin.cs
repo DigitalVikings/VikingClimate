@@ -1,23 +1,26 @@
-﻿using BepInEx;
+﻿using System;
+using System.Collections.Generic;
+using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
 using VikingClimate.Configuration;
 using VikingClimate.Core;
 using VikingClimate.Features.Temperature;
 using VikingClimate.UI;
+using VikingLib.Stats;
 using VikingLib.UI.Hub;
 
 namespace VikingClimate
 {
     [BepInPlugin(ModGuid, ModName, ModVersion)]
-    [BepInDependency("com.jotunn.jotunn", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(Jotunn.Main.ModGuid)]
     [BepInDependency("com.digitalvikings.vikinglib", BepInDependency.DependencyFlags.HardDependency)]
     [BepInDependency("randyknapp.mods.auga", BepInDependency.DependencyFlags.SoftDependency)]
     public class VikingClimatePlugin : BaseUnityPlugin
     {
         public const string ModGuid = "com.digitalvikings.vikingclimate";
         public const string ModName = "VikingClimate";
-        public const string ModVersion = "0.4.0";
+        public const string ModVersion = "0.4.1";
 
         public static VikingClimatePlugin Instance { get; private set; } = null!;
         internal static ManualLogSource Log = null!;
@@ -41,6 +44,7 @@ namespace VikingClimate
 
             // Register Climate tab with VikingHub
             VikingHubRegistry.RegisterTab(new ClimateHubTab());
+            ComfortBreakdownRegistry.RegisterProvider(ModGuid, EvaluateClimateComfortBreakdown);
 
             // Apply Harmony patches
             _harmony = new Harmony(ModGuid);
@@ -48,11 +52,8 @@ namespace VikingClimate
 
             Log.LogInfo($"{ModName} v{ModVersion} loaded successfully. Thermal simulation active.");
 
-            // Listen for server synchronization events if Jotunn is active
-            if (BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("com.jotunn.jotunn"))
-            {
-                HookJotunnSync();
-            }
+            // Listen for server synchronization events managed by Jotunn
+            HookJotunnSync();
         }
 
         private static void ExcludeFromAugaRestyle()
@@ -88,8 +89,44 @@ namespace VikingClimate
 
         private void OnDestroy()
         {
+            ComfortBreakdownRegistry.UnregisterProvider(ModGuid);
             VikingHubRegistry.UnregisterTab(ClimateHubTab.TabId);
             _harmony?.UnpatchSelf();
+        }
+
+        private static ComfortBreakdownSnapshot? EvaluateClimateComfortBreakdown(Player player)
+        {
+            if (player == null ||
+                !ModConfig.ModEnabled.Value ||
+                !ModConfig.EnableStructureComfort.Value ||
+                ModConfig.ThermalMassSimulationMode.Value != ThermalMassMode.StructuralGraph)
+            {
+                return null;
+            }
+
+            bool isInside = player.InShelter() || ThermalGraphManager.IsInsideCompound(player);
+            ThermalGraphManager.Instance.CalculateDwellingComfort(player, isInside, player.transform.position);
+            DwellingComfortInfo info = ThermalGraphManager.Instance.LastComfortInfo;
+
+            var entries = new List<ComfortSourceEntry>(info.ContributingItems.Count);
+            for (int i = 0; i < info.ContributingItems.Count; i++)
+            {
+                var item = info.ContributingItems[i];
+                entries.Add(new ComfortSourceEntry(item.Name, item.Comfort, item.Group));
+            }
+
+            entries.Sort((a, b) =>
+            {
+                int cmp = b.Comfort.CompareTo(a.Comfort);
+                return cmp != 0 ? cmp : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+            });
+
+            return new ComfortBreakdownSnapshot(
+                info.TotalComfort,
+                info.InShelter,
+                "Dwelling-Wide (VikingClimate)",
+                entries,
+                info.RedundantCount);
         }
     }
 }

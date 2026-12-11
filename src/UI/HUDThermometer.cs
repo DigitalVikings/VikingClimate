@@ -5,6 +5,7 @@ using UnityEngine.UI;
 using VikingClimate.Configuration;
 using VikingClimate.Core;
 using VikingClimate.Features.Temperature;
+using VikingLib.UI.Hub;
 
 namespace VikingClimate.UI
 {
@@ -20,7 +21,6 @@ namespace VikingClimate.UI
     public class HUDThermometer : MonoBehaviour
     {
         private static HUDThermometer? _instance;
-        private static Sprite? _solidWhiteSprite;
         private static Sprite? _thermalIconSprite;
         private static Sprite? _arrowSprite;
         private static Sprite? _circleSprite;
@@ -192,7 +192,8 @@ namespace VikingClimate.UI
             _canvasGroup.blocksRaycasts = false;
             _canvasGroup.interactable = false;
 
-            var whiteSprite = GetWhiteSprite();
+            VikingHubTheme.EnsureSpritesInitialized();
+            var whiteSprite = VikingHubTheme.WhitePixel;
             var iconSprite = ClimateAssetLoader.GetIcon("se_warm") ?? GetThermalIconSprite();
             var backSprite = ClimateAssetLoader.GetUISprite("thermometer_back");
             var glassSprite = ClimateAssetLoader.GetUISprite("thermometer_glass");
@@ -735,16 +736,6 @@ namespace VikingClimate.UI
         private static Color GetTemperatureColor(float temp)
         {
             return TemperatureSystem.GetTemperatureColor(temp);
-        }
-
-        private static Sprite GetWhiteSprite()
-        {
-            if (_solidWhiteSprite != null) return _solidWhiteSprite;
-            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            tex.SetPixels(new[] { Color.white, Color.white, Color.white, Color.white });
-            tex.Apply();
-            _solidWhiteSprite = Sprite.Create(tex, new Rect(0, 0, 2, 2), new Vector2(0.5f, 0.5f), 100f);
-            return _solidWhiteSprite;
         }
 
         private static Sprite GetArrowSprite()

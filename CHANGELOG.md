@@ -2,6 +2,13 @@
 
 All notable changes to **VikingClimate** will be documented in this file.
 
+## [0.4.1] - 2026-12-11
+
+### Changed
+- **Shared Core Alignment**: Updated integration for VikingLib v0.5.0 with standardized Jotunn dependency handling and shared UI icon loading for the thermometer and VikingHub Climate tab.
+- **Lossless Configuration Layout**: Migrated configuration sections to two-digit numbered headers (`00 - ...`, `01 - ...`) while automatically preserving existing player and server settings.
+- **Dwelling Comfort Breakdown**: Added live dwelling-wide comfort breakdown reporting to the shared comfort status view.
+
 ## [0.4.0] - 2026-11-23
 
 ### Added

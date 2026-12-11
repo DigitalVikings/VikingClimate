@@ -121,18 +121,11 @@ namespace VikingClimate.Core
 
         private static void RegisterWaterloggedModifiers(Player player)
         {
-            // Waterlogged gear imposes -5% movement speed penalty while wet
+            // Waterlogged gear imposes -5% general movement speed penalty while wet
+            // (registered on JogSpeed ONLY; Sprint, Walk, and Crouch inherit JogSpeed)
             VikingLib.Stats.CharacterStatManager.AddIncreased(
                 player,
                 VikingLib.Stats.CharacterStats.JogSpeed,
-                -0.05f,
-                "Waterlogged",
-                c => c.GetSEMan()?.HaveStatusEffect(SEMan.s_statusEffectWet) == true,
-                WaterloggedOwnerKey
-            );
-            VikingLib.Stats.CharacterStatManager.AddIncreased(
-                player,
-                VikingLib.Stats.CharacterStats.RunSpeed,
                 -0.05f,
                 "Waterlogged",
                 c => c.GetSEMan()?.HaveStatusEffect(SEMan.s_statusEffectWet) == true,

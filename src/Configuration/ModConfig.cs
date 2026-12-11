@@ -1,5 +1,9 @@
+using System;
+using System.Collections.Generic;
 using BepInEx.Configuration;
 using UnityEngine;
+using VikingClimate.Features.Temperature.Simulation;
+using VikingLib.Configuration;
 
 namespace VikingClimate.Configuration
 {
@@ -187,10 +191,16 @@ namespace VikingClimate.Configuration
         public static ConfigEntry<float> PieceHoverOffsetX { get; private set; } = null!;
         public static ConfigEntry<float> PieceHoverOffsetY { get; private set; } = null!;
 
-        private static readonly System.Collections.Generic.HashSet<ConfigDefinition> s_boundDefinitions = new System.Collections.Generic.HashSet<ConfigDefinition>();
+        private static readonly HashSet<ConfigDefinition> s_boundDefinitions = new HashSet<ConfigDefinition>();
+        private static Dictionary<ConfigDefinition, string>? s_orphanedEntries;
+        private static bool s_migratedAny;
 
         public static void Init(ConfigFile config)
         {
+            s_boundDefinitions.Clear();
+            s_orphanedEntries = ConfigHelper.GetOrphanedEntries(config);
+            s_migratedAny = false;
+
             // 01 - General
             ModEnabled = Bind(
                 config,
@@ -689,7 +699,7 @@ namespace VikingClimate.Configuration
                 config,
                 "07 - Environmental & Shelter",
                 "InsulationUnroofedFactor",
-                0.40f,
+                ThermalDefaults.InsulationUnroofedFactor,
                 "Insulation factor multiplier applied to pieces that have walls around them but lack a direct roof overhead.",
                 order: 10,
                 new AcceptableValueRange<float>(0.0f, 1.0f),
@@ -778,7 +788,7 @@ namespace VikingClimate.Configuration
                 config,
                 "08 - Structural Thermal Graph",
                 "DissimilarMaterialJointConductanceRatio",
-                0.05f,
+                ThermalDefaults.DissimilarMaterialJointConductanceRatio,
                 "Fraction (0.0 to 1.0) of normal joint conductivity retained across boundaries between dissimilar materials (e.g. wood to stone). Default 0.05 represents a 95% thermal contact barrier.",
                 order: 55,
                 new AcceptableValueRange<float>(0.0f, 1.0f),
@@ -952,7 +962,7 @@ namespace VikingClimate.Configuration
                 config,
                 "10 - Heat Convection",
                 "Campfire_TotalWatts",
-                800.0f,
+                ThermalDefaults.CampfireTotalWatts,
                 "Total convective thermal output (Watts) budget of standard campfires.",
                 order: 90,
                 new AcceptableValueRange<float>(0.0f, 100000.0f),
@@ -966,7 +976,7 @@ namespace VikingClimate.Configuration
                 config,
                 "10 - Heat Convection",
                 "Campfire_MaxWattsPerPiece",
-                25.0f,
+                ThermalDefaults.CampfireMaxWattsPerPiece,
                 "Maximum thermal energy (Watts) any single piece can absorb from a standard campfire, preventing small huts from instantly boiling.",
                 order: 89,
                 new AcceptableValueRange<float>(1.0f, 500.0f),
@@ -979,7 +989,7 @@ namespace VikingClimate.Configuration
                 config,
                 "10 - Heat Convection",
                 "Campfire_Radius",
-                9.0f,
+                ThermalDefaults.CampfireRadius,
                 "Convective heat reach radius in meters for standard campfires.",
                 order: 88,
                 new AcceptableValueRange<float>(1.0f, 30.0f),
@@ -993,7 +1003,7 @@ namespace VikingClimate.Configuration
                 config,
                 "10 - Heat Convection",
                 "Hearth_TotalWatts",
-                3200.0f,
+                ThermalDefaults.HearthTotalWatts,
                 "Total convective thermal output (Watts) budget of large stone hearths.",
                 order: 80,
                 new AcceptableValueRange<float>(0.0f, 100000.0f),
@@ -1007,7 +1017,7 @@ namespace VikingClimate.Configuration
                 config,
                 "10 - Heat Convection",
                 "Hearth_MaxWattsPerPiece",
-                50.0f,
+                ThermalDefaults.HearthMaxWattsPerPiece,
                 "Maximum thermal energy (Watts) any single piece can absorb from a stone hearth.",
                 order: 79,
                 new AcceptableValueRange<float>(1.0f, 500.0f),
@@ -1020,7 +1030,7 @@ namespace VikingClimate.Configuration
                 config,
                 "10 - Heat Convection",
                 "Hearth_Radius",
-                15.0f,
+                ThermalDefaults.HearthRadius,
                 "Convective heat reach radius in meters for stone hearths.",
                 order: 78,
                 new AcceptableValueRange<float>(1.0f, 50.0f),
@@ -1034,7 +1044,7 @@ namespace VikingClimate.Configuration
                 config,
                 "10 - Heat Convection",
                 "StandingBrazier_TotalWatts",
-                600.0f,
+                ThermalDefaults.StandingBrazierTotalWatts,
                 "Total convective thermal output (Watts) budget of standing floor braziers.",
                 order: 70,
                 new AcceptableValueRange<float>(0.0f, 100000.0f),
@@ -1047,7 +1057,7 @@ namespace VikingClimate.Configuration
                 config,
                 "10 - Heat Convection",
                 "StandingBrazier_MaxWattsPerPiece",
-                30.0f,
+                ThermalDefaults.StandingBrazierMaxWattsPerPiece,
                 "Maximum thermal energy (Watts) any single piece can absorb from a standing brazier.",
                 order: 69,
                 new AcceptableValueRange<float>(1.0f, 500.0f),
@@ -1058,7 +1068,7 @@ namespace VikingClimate.Configuration
                 config,
                 "10 - Heat Convection",
                 "StandingBrazier_Radius",
-                7.0f,
+                ThermalDefaults.StandingBrazierRadius,
                 "Convective heat reach radius in meters for standing braziers.",
                 order: 68,
                 new AcceptableValueRange<float>(1.0f, 30.0f),
@@ -1070,7 +1080,7 @@ namespace VikingClimate.Configuration
                 config,
                 "10 - Heat Convection",
                 "HangingBrazier_TotalWatts",
-                600.0f,
+                ThermalDefaults.HangingBrazierTotalWatts,
                 "Total convective thermal output (Watts) budget of ceiling-hanging braziers.",
                 order: 60,
                 new AcceptableValueRange<float>(0.0f, 100000.0f),
@@ -1083,7 +1093,7 @@ namespace VikingClimate.Configuration
                 config,
                 "10 - Heat Convection",
                 "HangingBrazier_MaxWattsPerPiece",
-                30.0f,
+                ThermalDefaults.HangingBrazierMaxWattsPerPiece,
                 "Maximum thermal energy (Watts) any single piece can absorb from a hanging brazier.",
                 order: 59,
                 new AcceptableValueRange<float>(1.0f, 500.0f),
@@ -1094,7 +1104,7 @@ namespace VikingClimate.Configuration
                 config,
                 "10 - Heat Convection",
                 "HangingBrazier_Radius",
-                7.0f,
+                ThermalDefaults.HangingBrazierRadius,
                 "Convective heat reach radius in meters for hanging braziers.",
                 order: 58,
                 new AcceptableValueRange<float>(1.0f, 30.0f),
@@ -1106,7 +1116,7 @@ namespace VikingClimate.Configuration
                 config,
                 "10 - Heat Convection",
                 "Bonfire_TotalWatts",
-                2000.0f,
+                ThermalDefaults.BonfireTotalWatts,
                 "Total convective thermal output (Watts) budget of large outdoor bonfires.",
                 order: 50,
                 new AcceptableValueRange<float>(0.0f, 100000.0f),
@@ -1119,7 +1129,7 @@ namespace VikingClimate.Configuration
                 config,
                 "10 - Heat Convection",
                 "Bonfire_MaxWattsPerPiece",
-                60.0f,
+                ThermalDefaults.BonfireMaxWattsPerPiece,
                 "Maximum thermal energy (Watts) any single piece can absorb from a bonfire.",
                 order: 49,
                 new AcceptableValueRange<float>(1.0f, 500.0f),
@@ -1130,7 +1140,7 @@ namespace VikingClimate.Configuration
                 config,
                 "10 - Heat Convection",
                 "Bonfire_Radius",
-                14.0f,
+                ThermalDefaults.BonfireRadius,
                 "Convective heat reach radius in meters for outdoor bonfires.",
                 order: 48,
                 new AcceptableValueRange<float>(1.0f, 50.0f),
@@ -1142,7 +1152,7 @@ namespace VikingClimate.Configuration
                 config,
                 "10 - Heat Convection",
                 "Industrial_TotalWatts",
-                3000.0f,
+                ThermalDefaults.IndustrialTotalWatts,
                 "Total convective thermal output (Watts) budget of active smelters, kilns, and blast furnaces.",
                 order: 40,
                 new AcceptableValueRange<float>(0.0f, 100000.0f),
@@ -1155,7 +1165,7 @@ namespace VikingClimate.Configuration
                 config,
                 "10 - Heat Convection",
                 "Industrial_MaxWattsPerPiece",
-                60.0f,
+                ThermalDefaults.IndustrialMaxWattsPerPiece,
                 "Maximum thermal energy (Watts) any single piece can absorb from industrial furnaces.",
                 order: 39,
                 new AcceptableValueRange<float>(1.0f, 500.0f),
@@ -1166,7 +1176,7 @@ namespace VikingClimate.Configuration
                 config,
                 "10 - Heat Convection",
                 "Industrial_Radius",
-                12.0f,
+                ThermalDefaults.IndustrialRadius,
                 "Convective heat reach radius in meters for industrial smelters, kilns, and blast furnaces.",
                 order: 38,
                 new AcceptableValueRange<float>(1.0f, 50.0f),
@@ -1178,7 +1188,7 @@ namespace VikingClimate.Configuration
                 config,
                 "10 - Heat Convection",
                 "Torch_TotalWatts",
-                50.0f,
+                ThermalDefaults.TorchTotalWatts,
                 "Total convective thermal output (Watts) budget of standing torches and wall sconces.",
                 order: 30,
                 new AcceptableValueRange<float>(0.0f, 100000.0f),
@@ -1191,7 +1201,7 @@ namespace VikingClimate.Configuration
                 config,
                 "10 - Heat Convection",
                 "Torch_MaxWattsPerPiece",
-                10.0f,
+                ThermalDefaults.TorchMaxWattsPerPiece,
                 "Maximum thermal energy (Watts) any single piece can absorb from a torch or sconce.",
                 order: 29,
                 new AcceptableValueRange<float>(1.0f, 500.0f),
@@ -1202,7 +1212,7 @@ namespace VikingClimate.Configuration
                 config,
                 "10 - Heat Convection",
                 "Torch_Radius",
-                3.0f,
+                ThermalDefaults.TorchRadius,
                 "Convective heat reach radius in meters for torches and sconces.",
                 order: 28,
                 new AcceptableValueRange<float>(0.5f, 20.0f),
@@ -1215,7 +1225,7 @@ namespace VikingClimate.Configuration
                 config,
                 "11 - Material Physical Properties",
                 "Stone_HeatCapacity",
-                800.0f,
+                ThermalDefaults.StoneHeatCapacity,
                 "Thermal mass capacity (Joules/°C) for stone masonry, rock, grausten, and marble. Higher values retain heat longer.",
                 order: 80,
                 new AcceptableValueRange<float>(1.0f, 50000.0f),
@@ -1228,7 +1238,7 @@ namespace VikingClimate.Configuration
                 config,
                 "11 - Material Physical Properties",
                 "Stone_AirLoss",
-                1.0f,
+                ThermalDefaults.StoneAirLoss,
                 "Base convective heat dissipation rate (Watts/°C) to open atmosphere for stone pieces when exposed.",
                 order: 79,
                 new AcceptableValueRange<float>(0.0f, 100.0f),
@@ -1241,7 +1251,7 @@ namespace VikingClimate.Configuration
                 config,
                 "11 - Material Physical Properties",
                 "Stone_Conductivity",
-                75.0f,
+                ThermalDefaults.StoneConductivity,
                 "Inter-piece contact joint conductivity (Watts/°C) between adjacent snapped stone pieces.",
                 order: 78,
                 new AcceptableValueRange<float>(0.0f, 1000.0f),
@@ -1254,7 +1264,7 @@ namespace VikingClimate.Configuration
                 config,
                 "11 - Material Physical Properties",
                 "Stone_Absorption",
-                1.0f,
+                ThermalDefaults.StoneAbsorption,
                 "Fraction (0.0 to 1.0) of direct radiant flame energy captured by stone surfaces.",
                 order: 77,
                 new AcceptableValueRange<float>(0.0f, 1.0f),
@@ -1268,7 +1278,7 @@ namespace VikingClimate.Configuration
                 config,
                 "11 - Material Physical Properties",
                 "Wood_HeatCapacity",
-                200.0f,
+                ThermalDefaults.WoodHeatCapacity,
                 "Thermal mass capacity (Joules/°C) for standard wooden planks, thatch roofs, beams, and poles.",
                 order: 60,
                 new AcceptableValueRange<float>(1.0f, 50000.0f),
@@ -1281,7 +1291,7 @@ namespace VikingClimate.Configuration
                 config,
                 "11 - Material Physical Properties",
                 "Wood_AirLoss",
-                2.0f,
+                ThermalDefaults.WoodAirLoss,
                 "Base convective heat dissipation rate (Watts/°C) to open atmosphere for wood pieces when exposed.",
                 order: 59,
                 new AcceptableValueRange<float>(0.0f, 100.0f),
@@ -1294,7 +1304,7 @@ namespace VikingClimate.Configuration
                 config,
                 "11 - Material Physical Properties",
                 "Wood_Conductivity",
-                40.0f,
+                ThermalDefaults.WoodConductivity,
                 "Inter-piece contact joint conductivity (Watts/°C) between adjacent snapped wood pieces.",
                 order: 58,
                 new AcceptableValueRange<float>(0.0f, 1000.0f),
@@ -1307,7 +1317,7 @@ namespace VikingClimate.Configuration
                 config,
                 "11 - Material Physical Properties",
                 "Wood_Absorption",
-                1.0f,
+                ThermalDefaults.WoodAbsorption,
                 "Fraction (0.0 to 1.0) of direct radiant flame energy captured by wood surfaces.",
                 order: 57,
                 new AcceptableValueRange<float>(0.0f, 1.0f),
@@ -1321,7 +1331,7 @@ namespace VikingClimate.Configuration
                 config,
                 "11 - Material Physical Properties",
                 "CoreWood_HeatCapacity",
-                400.0f,
+                ThermalDefaults.CoreWoodHeatCapacity,
                 "Thermal mass capacity (Joules/°C) for heavy timber, corewood log poles, and roundlog beams.",
                 order: 40,
                 new AcceptableValueRange<float>(1.0f, 50000.0f),
@@ -1334,7 +1344,7 @@ namespace VikingClimate.Configuration
                 config,
                 "11 - Material Physical Properties",
                 "CoreWood_AirLoss",
-                2.0f,
+                ThermalDefaults.CoreWoodAirLoss,
                 "Base convective heat dissipation rate (Watts/°C) to open atmosphere for corewood pieces when exposed.",
                 order: 39,
                 new AcceptableValueRange<float>(0.0f, 100.0f),
@@ -1347,7 +1357,7 @@ namespace VikingClimate.Configuration
                 config,
                 "11 - Material Physical Properties",
                 "CoreWood_Conductivity",
-                55.0f,
+                ThermalDefaults.CoreWoodConductivity,
                 "Inter-piece contact joint conductivity (Watts/°C) between adjacent snapped corewood pieces.",
                 order: 38,
                 new AcceptableValueRange<float>(0.0f, 1000.0f),
@@ -1360,7 +1370,7 @@ namespace VikingClimate.Configuration
                 config,
                 "11 - Material Physical Properties",
                 "CoreWood_Absorption",
-                1.0f,
+                ThermalDefaults.CoreWoodAbsorption,
                 "Fraction (0.0 to 1.0) of direct radiant flame energy captured by corewood surfaces.",
                 order: 37,
                 new AcceptableValueRange<float>(0.0f, 1.0f),
@@ -1374,7 +1384,7 @@ namespace VikingClimate.Configuration
                 config,
                 "11 - Material Physical Properties",
                 "Metal_HeatCapacity",
-                500.0f,
+                ThermalDefaults.MetalHeatCapacity,
                 "Thermal mass capacity (Joules/°C) for iron grates, iron cage beams, and darkmetal structures.",
                 order: 20,
                 new AcceptableValueRange<float>(1.0f, 50000.0f),
@@ -1387,7 +1397,7 @@ namespace VikingClimate.Configuration
                 config,
                 "11 - Material Physical Properties",
                 "Metal_AirLoss",
-                1.0f,
+                ThermalDefaults.MetalAirLoss,
                 "Base convective heat dissipation rate (Watts/°C) to open atmosphere for metal pieces when exposed.",
                 order: 19,
                 new AcceptableValueRange<float>(0.0f, 100.0f),
@@ -1400,7 +1410,7 @@ namespace VikingClimate.Configuration
                 config,
                 "11 - Material Physical Properties",
                 "Metal_Conductivity",
-                120.0f,
+                ThermalDefaults.MetalConductivity,
                 "Inter-piece contact joint conductivity (Watts/°C) between adjacent snapped metal pieces.",
                 order: 18,
                 new AcceptableValueRange<float>(0.0f, 1000.0f),
@@ -1413,7 +1423,7 @@ namespace VikingClimate.Configuration
                 config,
                 "11 - Material Physical Properties",
                 "Metal_Absorption",
-                1.0f,
+                ThermalDefaults.MetalAbsorption,
                 "Fraction (0.0 to 1.0) of direct radiant flame energy captured by metal surfaces.",
                 order: 17,
                 new AcceptableValueRange<float>(0.0f, 1.0f),
@@ -1427,7 +1437,7 @@ namespace VikingClimate.Configuration
                 config,
                 "11 - Material Physical Properties",
                 "Crystal_HeatCapacity",
-                60.0f,
+                ThermalDefaults.CrystalHeatCapacity,
                 "Thermal mass capacity (Joules/°C) for crystal and glass wall pieces.",
                 order: 16,
                 new AcceptableValueRange<float>(1.0f, 50000.0f),
@@ -1438,7 +1448,7 @@ namespace VikingClimate.Configuration
                 config,
                 "11 - Material Physical Properties",
                 "Crystal_AirLoss",
-                3.5f,
+                ThermalDefaults.CrystalAirLoss,
                 "Base convective heat dissipation rate (Watts/°C) to open atmosphere for crystal/glass panes when exposed.",
                 order: 15,
                 new AcceptableValueRange<float>(0.0f, 100.0f),
@@ -1449,7 +1459,7 @@ namespace VikingClimate.Configuration
                 config,
                 "11 - Material Physical Properties",
                 "Crystal_Conductivity",
-                50.0f,
+                ThermalDefaults.CrystalConductivity,
                 "Inter-piece contact joint conductivity (Watts/°C) between adjacent snapped crystal pieces.",
                 order: 14,
                 new AcceptableValueRange<float>(0.0f, 1000.0f),
@@ -1460,7 +1470,7 @@ namespace VikingClimate.Configuration
                 config,
                 "11 - Material Physical Properties",
                 "Crystal_Absorption",
-                0.85f,
+                ThermalDefaults.CrystalAbsorption,
                 "Fraction (0.0 to 1.0) of direct radiant flame energy captured by crystal surfaces.",
                 order: 13,
                 new AcceptableValueRange<float>(0.0f, 1.0f),
@@ -1794,6 +1804,9 @@ namespace VikingClimate.Configuration
             // Hook live configuration changes to reload thermal status effect modifiers
             HookStatusEffectConfigEvents();
 
+            ConfigHelper.SaveIfMigrated(config, s_migratedAny);
+            s_orphanedEntries = null;
+
             PurgeHistoricalKeys(config);
         }
 
@@ -1811,35 +1824,60 @@ namespace VikingClimate.Configuration
             string? legacySection2 = null,
             string? legacyKey2 = null)
         {
-            if (!string.IsNullOrEmpty(legacySection))
+            var entry = ConfigHelper.Bind(
+                config,
+                section,
+                key,
+                defaultValue,
+                description,
+                order: order,
+                acceptableValues: acceptableValues,
+                isAdminOnly: isAdminOnly);
+
+            if (!TryMigrateLegacyEntry(config, entry, legacySection, legacyKey ?? key) &&
+                !string.IsNullOrEmpty(legacySection2))
             {
-                var legacyDef = new ConfigDefinition(legacySection, legacyKey ?? key);
-                if (config.TryGetEntry<T>(legacyDef, out var legacyEntry))
-                {
-                    defaultValue = legacyEntry.Value;
-                    config.Remove(legacyDef);
-                }
-                else if (!string.IsNullOrEmpty(legacySection2))
-                {
-                    var legacyDef2 = new ConfigDefinition(legacySection2, legacyKey2 ?? legacyKey ?? key);
-                    if (config.TryGetEntry<T>(legacyDef2, out var legacyEntry2))
-                    {
-                        defaultValue = legacyEntry2.Value;
-                        config.Remove(legacyDef2);
-                    }
-                }
+                TryMigrateLegacyEntry(config, entry, legacySection2, legacyKey2 ?? legacyKey ?? key);
             }
 
-            var tags = new ConfigurationManagerAttributes
-            {
-                Order = order,
-                Category = section,
-                IsAdminOnly = isAdminOnly
-            };
-            var configDesc = new ConfigDescription(description, acceptableValues, tags);
-            var entry = config.Bind(section, key, defaultValue, configDesc);
             s_boundDefinitions.Add(entry.Definition);
             return entry;
+        }
+
+        private static bool TryMigrateLegacyEntry<T>(
+            ConfigFile config,
+            ConfigEntry<T> targetEntry,
+            string? legacySection,
+            string legacyKey)
+        {
+            if (string.IsNullOrEmpty(legacySection)) return false;
+
+            var legacyDef = new ConfigDefinition(legacySection, legacyKey);
+            if (config.TryGetEntry<T>(legacyDef, out var legacyEntry))
+            {
+                targetEntry.Value = legacyEntry.Value;
+                config.Remove(legacyDef);
+                s_migratedAny = true;
+                return true;
+            }
+
+            if (s_orphanedEntries != null && s_orphanedEntries.TryGetValue(legacyDef, out string rawValue))
+            {
+                try
+                {
+                    targetEntry.Value = TomlTypeConverter.ConvertToValue<T>(rawValue);
+                    s_orphanedEntries.Remove(legacyDef);
+                    s_migratedAny = true;
+                }
+                catch (Exception ex)
+                {
+                    VikingClimatePlugin.Log?.LogWarning(
+                        $"[ModConfig] Failed to migrate config '{legacySection}.{legacyKey}' -> '{targetEntry.Definition.Section}.{targetEntry.Definition.Key}': {ex.Message}");
+                }
+                return true;
+            }
+
+            return false;
         }
 
         private static void PurgeHistoricalKeys(ConfigFile config)

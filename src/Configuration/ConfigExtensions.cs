@@ -1,4 +1,5 @@
 using BepInEx.Configuration;
+using VikingLib.Configuration;
 
 namespace VikingClimate.Configuration
 {
@@ -14,14 +15,15 @@ namespace VikingClimate.Configuration
             AcceptableValueBase? acceptableValues = null,
             bool isAdminOnly = true)
         {
-            var attributes = new ConfigurationManagerAttributes
-            {
-                IsAdminOnly = isAdminOnly,
-                Order = order
-            };
-
-            var desc = new ConfigDescription(description, acceptableValues, attributes);
-            return config.Bind(section, key, defaultValue, desc);
+            return ConfigHelper.Bind(
+                config,
+                section,
+                key,
+                defaultValue,
+                description,
+                order: order,
+                acceptableValues: acceptableValues,
+                isAdminOnly: isAdminOnly);
         }
     }
 }

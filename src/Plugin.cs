@@ -9,13 +9,13 @@ using VikingClimate.Features.Temperature;
 using VikingClimate.UI;
 using VikingLib.Stats;
 using VikingLib.UI.Hub;
+using VikingLib.UI.Tooltip;
 
 namespace VikingClimate
 {
     [BepInPlugin(ModGuid, ModName, ModVersion)]
     [BepInDependency(Jotunn.Main.ModGuid)]
     [BepInDependency("com.digitalvikings.vikinglib", BepInDependency.DependencyFlags.HardDependency)]
-    [BepInDependency("randyknapp.mods.auga", BepInDependency.DependencyFlags.SoftDependency)]
     public class VikingClimatePlugin : BaseUnityPlugin
     {
         public const string ModGuid = "com.digitalvikings.vikingclimate";
@@ -25,15 +25,13 @@ namespace VikingClimate
         public static VikingClimatePlugin Instance { get; private set; } = null!;
         internal static ManualLogSource Log = null!;
         private Harmony _harmony = null!;
+        private ClimateTooltipContributor? _tooltipContributor;
 
         private void Awake()
         {
             Instance = this;
             Log = Logger;
             Log.LogInfo($"{ModName} v{ModVersion} initializing...");
-
-            // Exclude VikingClimate from Project Auga's AutoRestyle to protect custom UI graphics
-            ExcludeFromAugaRestyle();
 
             // Initialize configuration
             ModConfig.Init(Config);
@@ -42,9 +40,11 @@ namespace VikingClimate
             SurvivalManager.Init();
             TemperatureSystem.Init();
 
-            // Register Climate tab with VikingHub
+            // Register Climate tab with VikingHub and tooltip contributor with VikingLib
             VikingHubRegistry.RegisterTab(new ClimateHubTab());
             ComfortBreakdownRegistry.RegisterProvider(ModGuid, EvaluateClimateComfortBreakdown);
+            _tooltipContributor = new ClimateTooltipContributor();
+            TooltipDocumentPipeline.RegisterContributor(_tooltipContributor);
 
             // Apply Harmony patches
             _harmony = new Harmony(ModGuid);
@@ -54,27 +54,6 @@ namespace VikingClimate
 
             // Listen for server synchronization events managed by Jotunn
             HookJotunnSync();
-        }
-
-        private static void ExcludeFromAugaRestyle()
-        {
-            try
-            {
-                if (BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("randyknapp.mods.auga"))
-                {
-                    System.Type? augaApiType = System.Type.GetType("Auga.API, Auga");
-                    if (augaApiType != null)
-                    {
-                        var method = augaApiType.GetMethod("AutoRestyle_Exclude", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
-                        method?.Invoke(null, new object[] { ModGuid });
-                        Log.LogInfo($"[{ModName}] Successfully registered AutoRestyle exclusion with Project Auga.");
-                    }
-                }
-            }
-            catch (System.Exception ex)
-            {
-                Log.LogWarning($"[{ModName}] Could not register Auga AutoRestyle exclusion: {ex.Message}");
-            }
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
@@ -89,6 +68,11 @@ namespace VikingClimate
 
         private void OnDestroy()
         {
+            if (_tooltipContributor != null)
+            {
+                TooltipDocumentPipeline.UnregisterContributor(_tooltipContributor);
+                _tooltipContributor = null;
+            }
             ComfortBreakdownRegistry.UnregisterProvider(ModGuid);
             VikingHubRegistry.UnregisterTab(ClimateHubTab.TabId);
             _harmony?.UnpatchSelf();

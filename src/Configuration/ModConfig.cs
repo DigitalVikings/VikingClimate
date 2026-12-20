@@ -1495,7 +1495,7 @@ namespace VikingClimate.Configuration
                 "12 - UI & Thermometer HUD",
                 "UseCustomPosition",
                 false,
-                "When disabled (false), automatically positions the thermometer HUD adjacent to the minimap (pinned to the left edge of the minimap frame in both Auga and vanilla layouts, safely clear of status effect lists). When enabled (true), uses the manual ThermometerPositionX and ThermometerPositionY coordinates below.",
+                "When disabled (false), automatically positions the thermometer HUD adjacent to the minimap (pinned to the left edge of the minimap frame, safely clear of status effect lists). When enabled (true), uses the manual ThermometerPositionX and ThermometerPositionY coordinates below.",
                 order: 40,
                 isAdminOnly: false,
                 legacySection: "11 - UI & Thermometer HUD",

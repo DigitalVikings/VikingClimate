@@ -53,14 +53,8 @@ namespace VikingClimate.UI
         // Positioning: Pinned cleanly to the left edge of the minimap frame, completely clear of status effects
         private const float IconCenterOffset = -21.8f;
 
-        public const string AugaPluginId = "randyknapp.mods.auga";
         public const float VanillaDefaultPosX = -265.0f;
         public const float VanillaDefaultPosY = -30.0f;
-        public const float AugaDefaultPosX = -345.0f;
-        public const float AugaDefaultPosY = -45.0f;
-
-        public static bool IsAugaDetected =>
-            BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey(AugaPluginId);
 
         public static Vector2 GetDefaultPosition()
         {
@@ -82,9 +76,7 @@ namespace VikingClimate.UI
                 }
             }
 
-            return IsAugaDetected
-                ? new Vector2(AugaDefaultPosX, AugaDefaultPosY)
-                : new Vector2(VanillaDefaultPosX, VanillaDefaultPosY);
+            return new Vector2(VanillaDefaultPosX, VanillaDefaultPosY);
         }
 
         public static Vector2 GetCurrentThermometerPosition()
@@ -145,7 +137,7 @@ namespace VikingClimate.UI
             int targetLayer = parentTransform.gameObject.layer;
             SetLayerRecursively(go, targetLayer);
 
-            // Establish dedicated overlay Canvas with override sorting so Auga/custom HUD layers cannot occlude the thermometer
+            // Establish dedicated overlay Canvas with override sorting so custom HUD layers cannot occlude the thermometer
             var canvas = go.AddComponent<Canvas>();
             canvas.overrideSorting = true;
             int highestSorting = 0;
@@ -162,22 +154,12 @@ namespace VikingClimate.UI
                                               AdditionalCanvasShaderChannels.Normal |
                                               AdditionalCanvasShaderChannels.Tangent;
 
-            // Shield against Auga automatic panel restyling if Auga is installed
-            if (IsAugaDetected)
-            {
-                var autoRestyledType = Type.GetType("AugaUnity.AutoRestyled, Auga");
-                if (autoRestyledType != null && go.GetComponent(autoRestyledType) == null)
-                {
-                    go.AddComponent(autoRestyledType);
-                }
-            }
-
             _instance = go.AddComponent<HUDThermometer>();
             _instance.Init(hud);
 
             VikingClimatePlugin.Log.LogInfo(
                 $"[HUDThermometer] Attached 32px HP-style column to '{parentTransform.name}' on layer {targetLayer} (Canvas sortingOrder: {canvas.sortingOrder}). " +
-                $"Auga detected: {IsAugaDetected}, UseCustomPosition: {ModConfig.UseCustomPosition?.Value ?? false}, " +
+                $"UseCustomPosition: {ModConfig.UseCustomPosition?.Value ?? false}, " +
                 $"Position: {GetCurrentThermometerPosition()}, Scale: {GetCurrentThermometerScale():F2}.");
         }
 

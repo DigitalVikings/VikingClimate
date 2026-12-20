@@ -2,7 +2,10 @@
 
 All notable changes to **VikingClimate** will be documented in this file.
 
-## [0.4.1] - 2026-12-11
+## [0.4.1] - 2026-12-20
+
+### Added
+- **Armor Insulation Dossier Badges**: Armor pieces now display their exact insulation bonus directly in VikingLib's visual item dossiers.
 
 ### Changed
 - **Shared Core Alignment**: Updated integration for VikingLib v0.5.0 with standardized Jotunn dependency handling and shared UI icon loading for the thermometer and VikingHub Climate tab.

@@ -29,7 +29,7 @@ namespace VikingClimate.Features.Temperature
             SurvivalManager.OnSurvivalTick += HandleSurvivalTick;
             ThermalStatusEffects.Init();
 
-            // Hook into VikingLib's Character Stats compendium tab (Hugin's Compendium & Auga Player Sheet)
+            // Hook into VikingLib's Character Stats compendium tab (Hugin's Compendium)
             CharacterStatsGlossaryPanel.OnFormatCustomSections += FormatGlossarySection;
         }
 

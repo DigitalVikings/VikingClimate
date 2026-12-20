@@ -16,7 +16,7 @@ VikingClimate replaces Valheim's binary Cold and Freezing checks with a physical
 ### Environmental Microclimates & Body Warmth
 - **17-Point Spatial Microclimates**: Outdoor "feels-like" temperature blends smoothly across biome borders and accounts for elevation lapse (-1°C per 35m above sea level), diurnal day/night cycles, precipitation/blizzards, subterranean ground insulation, and optional third-party Season mods.
 - **Continuous Thermal Conduction**: Your character maintains an internal body warmth (comfort equilibrium `18°C`–`26°C`, centered at `22°C`) that warms or cools dynamically based on wetness, swimming, wind exposure, gear cold insulation, and resting recovery.
-- **Sensory Immersion & Thermometer HUD**: Cold breath vapor scales with freezing air and exertion, subtle screen-edge frost and heat mirage vignettes signal extreme exposure, and an auto-anchored thermometer HUD tracks live body warmth, trend arrows, and ambient target (compatible with both vanilla UI and Project Auga).
+- **Sensory Immersion & Thermometer HUD**: Cold breath vapor scales with freezing air and exertion, subtle screen-edge frost and heat mirage vignettes signal extreme exposure, and an auto-anchored thermometer HUD tracks live body warmth, trend arrows, and ambient target.
 
 ### Structural Thermal Graph & Dwelling Architecture
 - **Connected Building Thermal Mass**: Snapped structural pieces (Stone, Core Wood, Wood, Metal, and Crystal) form a live thermal network that absorbs fire heat, conducts across joints, radiates warmth into rooms, and persists piece temperatures across sessions.
@@ -26,13 +26,13 @@ VikingClimate replaces Valheim's binary Cold and Freezing checks with a physical
 - **Dwelling-Wide Comfort & Thermal Resting**: Comfort pieces (beds, chairs, rugs, banners, hearths) propagate across the entire connected enclosed dwelling rather than a rigid 10m sphere. Entering and maintaining the **Resting** state responds to comfortable indoor temperature (`18°C`–`28°C` by default) instead of hugging a campfire.
 
 ### Inspection Tools & Hugin's Compendium
-- **Hugin's Compendium Thermal Breakdown**: Open Hugin's Compendium (`Character Stats` — or the Project Auga Player Stats sheet) for a live **Thermal & Climate** breakdown showing body warmth, active thermal tier, heat transfer rate, gear insulation & Frost Mead resistance, structural shelter enclosure & hearth warmth, environmental deltas, dwelling comfort breakdown, and active divine ward protection.
+- **Hugin's Compendium Thermal Breakdown**: Open Hugin's Compendium (`Character Stats`) for a live **Thermal & Climate** breakdown showing body warmth, active thermal tier, heat transfer rate, gear insulation & Frost Mead resistance, structural shelter enclosure & hearth warmth, environmental deltas, dwelling comfort breakdown, and active divine ward protection.
 - **Piece Insulation Visualizer**: Toggle real-time color-coded world shading (Green = fully insulated, Yellow = partial shelter, Red = exposed heat leak) to spot drafts and uninsulated walls while building.
 - **Crosshair Thermal Inspector**: Inspect individual pieces or entire connected dwellings with a high-contrast dark backdrop HUD (`F7` toggle inspector, `F8` switch single-piece vs. whole-dwelling graph view, `L` lock active heat source highlights).
 
 ### Ecosystem Interoperability
 - **VikingWards (Thor Tier 3 — Stormcaller's Aegis)**: When `VikingWards` is installed, standing inside an active Tier 3 Thor ward automatically shields you from storm temperature drops, wind chill, rain wetness accumulation, and sub-zero freezing tiers—displayed live in Hugin's Compendium.
-- **Project Auga & Season Mods**: Auto-anchors the thermometer clear of Auga layouts, feeds live thermal stats into Auga's Player sheet, and offers opt-in integration with Seasonality / Seasons mods.
+- **Season Mods**: Offers opt-in integration with Seasonality / Seasons mods.
 
 ---
 

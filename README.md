@@ -1,3 +1,5 @@
+> **Archived & Moved**: Development of **VikingClimate** has moved to the [DigitalVikings-Valheim](https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/VikingClimate) monorepo. This repository is archived for historical reference.
+
 # VikingClimate
 
 **By DigitalVikings**
